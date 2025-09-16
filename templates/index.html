@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat IA Google</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Chat com a IA do Google</h1>
+        <div id="chat-box"></div>
+        <form id="chat-form" autocomplete="off">
+            <label for="prompt">Pergunta:</label>
+            <input type="text" id="prompt" name="prompt" placeholder="Digite sua pergunta" required>
+            <button type="submit" id="send">Enviar</button>
+        </form>
+    </div>
+
+    <script>
+        const chatForm = document.getElementById("chat-form");
+        const promptInput = document.getElementById("prompt");
+        const chatBox = document.getElementById("chat-box");
+
+        chatForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            // adiciona mensagem do usuário
+            const userMsg = document.createElement("p");
+            userMsg.classList.add("user");
+            userMsg.textContent = "Você: " + prompt;
+            chatBox.appendChild(userMsg);
+
+            // envia para o backend
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({prompt})
+            });
+
+            const data = await res.json();
+
+            // adiciona resposta da IA
+            const botMsg = document.createElement("p");
+            botMsg.classList.add("bot");
+            botMsg.textContent = "IA: " + (data.response || data.error);
+            chatBox.appendChild(botMsg);
+
+            promptInput.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;  // scroll automático
+        });
+    </script>
+</body>
+</html>
